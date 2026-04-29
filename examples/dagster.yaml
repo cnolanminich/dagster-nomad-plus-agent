@@ -1,0 +1,78 @@
+# Example dagster.yaml for the Dagster+ Nomad agent.
+#
+# Mount this at /workspace/dagster.yaml inside the agent container, or
+# point `dagster-cloud agent run /path/here` at the directory containing
+# this file when running outside Docker.
+
+instance_class:
+  module: dagster_cloud.instance
+  class: DagsterCloudAgentInstance
+
+dagster_cloud_api:
+  agent_token:
+    env: DAGSTER_CLOUD_AGENT_TOKEN
+  deployments:
+    - data-eng-dev
+
+agent_queues:
+  include_default_queue: false
+  additional_queues:
+    - testing-nomad
+
+user_code_launcher:
+  module: dagster_nomad_plus_agent
+  class: NomadUserCodeLauncher
+  config:
+    address:
+      env: NOMAD_ADDR
+    namespace: default
+    region: global
+
+    # Optional ACL token + TLS / mTLS:
+    # token:
+    #   env: NOMAD_TOKEN
+    # tls:
+    #   ca_cert: /etc/nomad/ca.pem
+    #   client_cert: /etc/nomad/agent.pem
+    #   client_key: /etc/nomad/agent-key.pem
+
+    # 'nomad' uses Nomad's native service registry; 'consul' assumes
+    # Consul DNS forwarding wherever the agent runs.
+    service_provider: nomad
+
+    # gRPC port code-server tasks listen on.
+    code_server_grpc_port: 4000
+
+    # Wait up to N seconds for a code-server Nomad job to register an
+    # endpoint after submission.
+    deployment_startup_timeout: 300
+
+    # Default Nomad resources for *each* code server.
+    server_resources:
+      cpu: 500    # MHz
+      memory: 1024  # MiB
+
+    # Default Nomad resources for *each* run worker.
+    run_resources:
+      cpu: 500
+      memory: 1024
+
+    # Optional: dev-only address rewrite. Useful when Nomad binds to
+    # 127.0.0.1 on the Mac host but the agent runs in a Docker container
+    # that needs host.docker.internal to reach the host. Leave empty in
+    # production.
+    # service_host_rewrite:
+    #   "127.0.0.1": host.docker.internal
+
+    # Optional: Vault and Consul integration for runs / servers.
+    # vault:
+    #   policies: [dagster]
+    #   role: dagster
+    # consul:
+    #   service_name: dagster-run
+    #   tags: [dagster]
+
+    # Pre-registered parameterized HCL jobs (only if job_spec_mode='parameterized').
+    # job_spec_mode: parameterized
+    # parameterized_run_job_id: dagster-run-template
+    # parameterized_server_job_id: dagster-server-template

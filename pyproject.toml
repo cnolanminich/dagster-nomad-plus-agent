@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.19.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dagster-nomad-plus-agent"
+version = "0.1.0"
+description = "Dagster+ hybrid agent for HashiCorp Nomad"
+authors = [{name = "Dagster Labs", email = "hello@dagsterlabs.com"}]
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "dagster>=1.9.17",
+    "dagster-cloud>=1.9.17",
+    "dagster-nomad-plus @ git+https://github.com/cnolanminich/dagster-nomad-plus@v0.1.0",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+tests = [
+    "pytest",
+    "respx",
+]
+
+[project.urls]
+Repository = "https://github.com/cnolanminich/dagster-nomad-plus-agent"
+
+[tool.hatch.metadata]
+# Allow `dagster-nomad-plus @ git+https://...` direct VCS reference until
+# that package is published to PyPI.
+allow-direct-references = true
+
+[tool.hatch.build.targets.sdist]
+exclude = ["dagster_nomad_plus_agent_tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["dagster_nomad_plus_agent"]
