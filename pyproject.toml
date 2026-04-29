@@ -21,7 +21,7 @@ classifiers = [
 dependencies = [
     "dagster>=1.9.17",
     "dagster-cloud>=1.9.17",
-    "dagster-nomad-plus @ git+https://github.com/cnolanminich/dagster-nomad-plus@v0.1.0",
+    "dagster-nomad-plus @ git+https://github.com/cnolanminich/dagster-nomad-plus@v0.1.1",
     "httpx>=0.28",
 ]
 
